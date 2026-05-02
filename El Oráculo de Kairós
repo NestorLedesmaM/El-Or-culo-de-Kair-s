@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Oráculo de Kairós</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #c9a84c;
+    --gold-bright: #f0d080;
+    --gold-dim: #8a6a20;
+    --deep-navy: #06091a;
+    --midnight: #0b0f2a;
+    --cosmos: #111535;
+    --violet: #2a1650;
+    --cyan-glow: #4dd9f5;
+    --purple-glow: #9b5de5;
+    --teal-glow: #00c9a7;
+    --rose-glow: #ff6b9d;
+    --text-body: #d4c9a8;
+    --text-dim: #8a7d5a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--deep-navy);
+    color: var(--text-body);
+    font-family: 'EB Garamond', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* === STARFIELD === */
+  #starfield {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* === MAIN CONTAINER === */
+  .container {
+    position: relative;
+    z-index: 2;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  /* === HEADER === */
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .author-tag {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    letter-spacing: 6px;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    opacity: 0;
+    animation: fadeSlideDown 0.8s ease 0.2s forwards;
+  }
+
+  .title-main {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(28px, 6vw, 52px);
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: 2px;
+    background: linear-gradient(135deg, var(--gold-dim) 0%, var(--gold-bright) 45%, var(--gold) 70%, var(--gold-dim) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+    filter: drop-shadow(0 0 30px rgba(201,168,76,0.4));
+    opacity: 0;
+    animation: fadeSlideDown 1s ease 0.4s forwards;
+  }
+
+  .title-sub {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(11px, 2vw, 14px);
+    letter-spacing: 8px;
+    color: var(--gold-dim);
+    margin-top: 12px;
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeSlideDown 1s ease 0.6s forwards;
+  }
+
+  .header-divider {
+    width: 240px;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+    margin: 24px auto;
+    opacity: 0;
+    animation: fadeIn 1s ease 0.8s forwards;
+  }
+
+  .subtitle-text {
+    font-family: 'EB Garamond', serif;
+    font-style: italic;
+    font-size: 17px;
+    color: var(--text-dim);
+    max-width: 560px;
+    margin: 0 auto;
+    line-height: 1.7;
+    opacity: 0;
+    animation: fadeIn 1s ease 1s forwards;
+  }
+
+  /* === MANDALA SYMBOL === */
+  .mandala-wrapper {
+    display: flex;
+    justify-content: center;
+    margin: 32px 0;
+    opacity: 0;
+    animation: fadeIn 1.2s ease 0.9s forwards;
+  }
+
+  .mandala-svg {
+    width: 120px;
+    height: 120px;
+    animation: rotateMandala 30s linear infinite;
+    filter: drop-shadow(0 0 20px rgba(201,168,76,0.5));
+  }
+
+  /* === ENTROPY SEED DISPLAY === */
+  .seed-display {
+    text-align: center;
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeIn 1s ease 1.2s forwards;
+  }
+
+  .seed-label {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 5px;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .seed-value {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 13px;
+    color: var(--cyan-glow);
+    letter-spacing: 3px;
+    text-shadow: 0 0 12px rgba(77,217,245,0.6);
+    min-height: 20px;
+    transition: all 0.4s ease;
+  }
+
+  /* === ORACLE BUTTON === */
+  .btn-wrapper {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 56px;
+    opacity: 0;
+    animation: fadeIn 1s ease 1.4s forwards;
+  }
+
+  .btn-oracle {
+    position: relative;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    outline: none;
+  }
+
+  .btn-oracle-inner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 18px 52px;
+    background: linear-gradient(135deg, rgba(42,22,80,0.9) 0%, rgba(11,15,42,0.95) 50%, rgba(42,22,80,0.9) 100%);
+    border: 1px solid var(--gold-dim);
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: var(--gold-bright);
+    text-transform: uppercase;
+    transition: all 0.4s ease;
+    overflow: hidden;
+  }
+
+  .btn-oracle-inner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(201,168,76,0.08) 0%, rgba(201,168,76,0.15) 50%, rgba(201,168,76,0.08) 100%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .btn-oracle:hover .btn-oracle-inner::before { opacity: 1; }
+  .btn-oracle:hover .btn-oracle-inner {
+    border-color: var(--gold);
+    box-shadow: 0 0 30px rgba(201,168,76,0.3), 0 0 60px rgba(201,168,76,0.1), inset 0 0 30px rgba(201,168,76,0.05);
+    transform: translateY(-1px);
+  }
+
+  .btn-oracle:active .btn-oracle-inner { transform: translateY(1px); }
+
+  .btn-corner {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-color: var(--gold);
+    border-style: solid;
+  }
+  .btn-corner.tl { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+  .btn-corner.tr { top: -1px; right: -1px; border-width: 2px 2px 0 0; }
+  .btn-corner.bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; }
+  .btn-corner.br { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+  .btn-eye-icon {
+    font-size: 20px;
+    filter: drop-shadow(0 0 8px rgba(77,217,245,0.8));
+  }
+
+  /* === LOADING ANIMATION === */
+  .loading-overlay {
+    display: none;
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .loading-overlay.active { display: block; }
+
+  .loading-mandala {
+    font-size: 48px;
+    animation: spinPulse 1.5s ease-in-out infinite;
+    display: block;
+    margin: 0 auto 12px;
+  }
+
+  .loading-text {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    letter-spacing: 6px;
+    color: var(--gold-dim);
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  /* === TETRAKTYS GRID === */
+  .tetraktys {
+    display: none;
+    opacity: 0;
+  }
+
+  .tetraktys.visible {
+    display: block;
+    animation: revealTetraktys 0.8s ease forwards;
+  }
+
+  .tetraktys-header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .tetraktys-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 13px;
+    letter-spacing: 6px;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .tetraktys-equation {
+    font-family: 'EB Garamond', serif;
+    font-style: italic;
+    font-size: 15px;
+    color: var(--text-dim);
+  }
+
+  /* === CARDS GRID === */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 40px;
+  }
+
+  @media (max-width: 600px) {
+    .cards-grid { grid-template-columns: 1fr; }
+  }
+
+  /* === INDIVIDUAL ORACLE CARD === */
+  .oracle-card {
+    position: relative;
+    background: linear-gradient(145deg, rgba(17,21,53,0.95), rgba(6,9,26,0.98));
+    border: 1px solid rgba(201,168,76,0.2);
+    padding: 28px 24px;
+    transition: all 0.4s ease;
+    overflow: hidden;
+  }
+
+  .oracle-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at top left, var(--card-glow) 0%, transparent 60%);
+    opacity: 0.06;
+    transition: opacity 0.4s ease;
+  }
+
+  .oracle-card:hover {
+    border-color: rgba(201,168,76,0.5);
+    transform: translateY(-3px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.5), 0 0 30px var(--card-glow-shadow);
+  }
+
+  .oracle-card:hover::before { opacity: 0.12; }
+
+  /* Card color themes */
+  .card-iching { --card-glow: var(--cyan-glow); --card-glow-shadow: rgba(77,217,245,0.1); }
+  .card-tarot { --card-glow: var(--purple-glow); --card-glow-shadow: rgba(155,93,229,0.1); }
+  .card-numero { --card-glow: var(--gold-bright); --card-glow-shadow: rgba(240,208,128,0.1); }
+  .card-proverbios { --card-glow: var(--teal-glow); --card-glow-shadow: rgba(0,201,167,0.1); }
+
+  .card-corner-deco {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-style: solid;
+    border-color: var(--card-glow);
+    opacity: 0.6;
+  }
+  .card-corner-deco.tl { top: 6px; left: 6px; border-width: 1px 0 0 1px; }
+  .card-corner-deco.br { bottom: 6px; right: 6px; border-width: 0 1px 1px 0; }
+
+  .card-path-label {
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--card-glow);
+    margin-bottom: 10px;
+    opacity: 0.9;
+  }
+
+  .card-icon {
+    font-size: 36px;
+    display: block;
+    margin-bottom: 10px;
+    filter: drop-shadow(0 0 10px var(--card-glow));
+  }
+
+  .card-number {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 42px;
+    font-weight: 700;
+    color: var(--card-glow);
+    line-height: 1;
+    margin-bottom: 4px;
+    text-shadow: 0 0 20px var(--card-glow);
+    min-height: 50px;
+  }
+
+  .card-name {
+    font-family: 'Cinzel', serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--gold-bright);
+    margin-bottom: 8px;
+    line-height: 1.3;
+    min-height: 40px;
+  }
+
+  .card-divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--card-glow), transparent);
+    opacity: 0.3;
+    margin: 12px 0;
+  }
+
+  .card-essence {
+    font-family: 'EB Garamond', serif;
+    font-style: italic;
+    font-size: 14.5px;
+    color: var(--text-body);
+    line-height: 1.7;
+    opacity: 0.9;
+  }
+
+  /* === SYNTHESIS SECTION === */
+  .synthesis-block {
+    position: relative;
+    border: 1px solid rgba(201,168,76,0.25);
+    padding: 32px;
+    background: linear-gradient(135deg, rgba(42,22,80,0.3), rgba(6,9,26,0.6));
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .synthesis-block::before {
+    content: '✦';
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--midnight);
+    padding: 0 16px;
+    color: var(--gold);
+    font-size: 16px;
+  }
+
+  .synthesis-label {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 6px;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .synthesis-text {
+    font-family: 'EB Garamond', serif;
+    font-style: italic;
+    font-size: 18px;
+    line-height: 1.8;
+    color: var(--text-body);
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  /* === HISTORY SECTION === */
+  .history-section {
+    margin-top: 48px;
+  }
+
+  .history-label {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 5px;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .history-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .history-entry {
+    display: grid;
+    grid-template-columns: auto 1fr 1fr 1fr 1fr;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 16px;
+    background: rgba(17,21,53,0.5);
+    border: 1px solid rgba(201,168,76,0.1);
+    font-size: 13px;
+    transition: all 0.3s ease;
+    animation: slideInHistory 0.5s ease forwards;
+  }
+
+  .history-entry:hover { border-color: rgba(201,168,76,0.3); }
+
+  .history-num {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    color: var(--gold-dim);
+    min-width: 24px;
+  }
+
+  .history-tag {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .history-tag-label {
+    font-family: 'Cinzel', serif;
+    font-size: 8px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    opacity: 0.5;
+  }
+
+  .history-tag-value {
+    font-family: 'EB Garamond', serif;
+    font-size: 13px;
+    color: var(--text-body);
+  }
+
+  /* === DECORATIVE FOOTER === */
+  .oracle-footer {
+    text-align: center;
+    margin-top: 60px;
+    padding-top: 32px;
+    border-top: 1px solid rgba(201,168,76,0.1);
+  }
+
+  .footer-symbol {
+    font-size: 28px;
+    color: var(--gold-dim);
+    display: block;
+    margin-bottom: 10px;
+    opacity: 0.6;
+  }
+
+  .footer-text {
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    letter-spacing: 5px;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+    opacity: 0.4;
+  }
+
+  /* === ANIMATIONS === */
+  @keyframes fadeSlideDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes rotateMandala {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes spinPulse {
+    0% { transform: rotate(0deg) scale(1); }
+    50% { transform: rotate(180deg) scale(1.1); }
+    100% { transform: rotate(360deg) scale(1); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+
+  @keyframes revealTetraktys {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes slideInHistory {
+    from { opacity: 0; transform: translateX(-20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  @keyframes cardReveal {
+    from { opacity: 0; transform: translateY(30px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .card-animate {
+    opacity: 0;
+    animation: cardReveal 0.6s ease forwards;
+  }
+
+  .card-animate:nth-child(1) { animation-delay: 0.0s; }
+  .card-animate:nth-child(2) { animation-delay: 0.15s; }
+  .card-animate:nth-child(3) { animation-delay: 0.30s; }
+  .card-animate:nth-child(4) { animation-delay: 0.45s; }
+
+  /* === RUNE BORDERS === */
+  .rune-border {
+    text-align: center;
+    font-size: 13px;
+    color: var(--gold-dim);
+    letter-spacing: 6px;
+    opacity: 0.35;
+    margin: 8px 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .footer-conception {
+    font-family: 'EB Garamond', serif;
+    font-style: italic;
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: #a8a8b8;
+    margin-top: 10px;
+    opacity: 0.75;
+  }
+
+  .footer-author {
+    font-family: 'Cinzel', serif;
+    font-style: normal;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 3px;
+    color: #ffffff;
+    -webkit-text-fill-color: #ffffff;
+    background: none;
+    filter: drop-shadow(0 0 6px rgba(255,255,255,0.25));
+  }
+
+  .seed-info-block {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    font-size: 12px;
+  }
+
+  .seed-info-item {
+    text-align: center;
+  }
+
+  .seed-info-label {
+    font-family: 'Cinzel', serif;
+    font-size: 8px;
+    letter-spacing: 4px;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .seed-info-val {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 14px;
+    color: var(--gold);
+  }
+</style>
+</head>
+<body>
+
+<canvas id="starfield"></canvas>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="author-tag">✦ Néstor · Sistema de Sincronicidad Estocástica ✦</div>
+    <h1 class="title-main">El Oráculo de Kairós</h1>
+    <div class="footer-conception" style="margin-top:10px;margin-bottom:2px;">concepción: <span class="footer-author">Néstor Ledesma</span></div>
+    <div class="title-sub">Tetraktys de Sabiduría · Cuatro Caminos · Un Destino</div>
+    <div class="header-divider"></div>
+    <p class="subtitle-text">En el instante sagrado de Kairós, cuatro corrientes de sabiduría convergen en una sola voz. Consulta el oráculo y recibe la tétrada que el cosmos ha tejido para ti.</p>
+  </header>
+
+  <!-- MANDALA -->
+  <div class="mandala-wrapper">
+    <svg class="mandala-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="mgold" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#f0d080"/>
+          <stop offset="100%" stop-color="#8a6a20"/>
+        </radialGradient>
+      </defs>
+      <circle cx="60" cy="60" r="58" fill="none" stroke="#c9a84c" stroke-width="0.5" stroke-dasharray="4 4"/>
+      <circle cx="60" cy="60" r="48" fill="none" stroke="#c9a84c" stroke-width="0.3" stroke-dasharray="2 6"/>
+      <polygon points="60,8 108,84 12,84" fill="none" stroke="url(#mgold)" stroke-width="0.8"/>
+      <polygon points="60,112 12,36 108,36" fill="none" stroke="url(#mgold)" stroke-width="0.8"/>
+      <circle cx="60" cy="60" r="16" fill="none" stroke="#c9a84c" stroke-width="1"/>
+      <circle cx="60" cy="60" r="6" fill="#c9a84c" opacity="0.8"/>
+      <circle cx="60" cy="12" r="3" fill="none" stroke="#c9a84c" stroke-width="0.8"/>
+      <circle cx="60" cy="108" r="3" fill="none" stroke="#c9a84c" stroke-width="0.8"/>
+      <circle cx="12" cy="60" r="3" fill="none" stroke="#c9a84c" stroke-width="0.8"/>
+      <circle cx="108" cy="60" r="3" fill="none" stroke="#c9a84c" stroke-width="0.8"/>
+      <line x1="60" y1="2" x2="60" y2="118" stroke="#c9a84c" stroke-width="0.3" opacity="0.4"/>
+      <line x1="2" y1="60" x2="118" y2="60" stroke="#c9a84c" stroke-width="0.3" opacity="0.4"/>
+      <line x1="18" y1="18" x2="102" y2="102" stroke="#c9a84c" stroke-width="0.3" opacity="0.4"/>
+      <line x1="102" y1="18" x2="18" y2="102" stroke="#c9a84c" stroke-width="0.3" opacity="0.4"/>
+    </svg>
+  </div>
+
+  <!-- SEED DISPLAY -->
+  <div class="seed-display">
+    <div class="seed-label">◈ Latido del Sistema — Semilla de Entropía ◈</div>
+    <div class="seed-value" id="seedDisplay">— aguardando la primera consulta —</div>
+  </div>
+
+  <!-- RUNE DECORATION -->
+  <div class="rune-border">ᚠ ᚢ ᚦ ᚨ ᚱ ᚲ ᚷ ᚹ ᚺ ᚾ ᛁ ᛃ ᛇ ᛈ ᛉ ᛊ ᛏ ᛒ ᛖ ᛗ ᛚ ᛜ ᛞ ᛟ</div>
+
+  <!-- ORACLE BUTTON -->
+  <div class="btn-wrapper">
+    <button class="btn-oracle" id="oracleBtn" onclick="consultOracle()">
+      <div class="btn-corner tl"></div>
+      <div class="btn-corner tr"></div>
+      <div class="btn-corner bl"></div>
+      <div class="btn-corner br"></div>
+      <div class="btn-oracle-inner">
+        <span class="btn-eye-icon">𓂀</span>
+        Consultar el Oráculo de Kairós
+        <span class="btn-eye-icon">𓂀</span>
+      </div>
+    </button>
+  </div>
+
+  <!-- LOADING -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <span class="loading-mandala">⊛</span>
+    <div class="loading-text">Calculando la Semilla de Entropía...</div>
+  </div>
+
+  <!-- TETRAKTYS OUTPUT -->
+  <div class="tetraktys" id="tetraktys">
+    <div class="tetraktys-header">
+      <div class="tetraktys-title">✦ Tetraktys de Sabiduría ✦</div>
+      <div class="tetraktys-equation" id="consultCount">Primera Consulta</div>
+    </div>
+
+    <!-- SEED INFO ROW -->
+    <div class="seed-info-block" id="seedInfoBlock"></div>
+
+    <div class="cards-grid" id="cardsGrid"></div>
+
+    <div class="synthesis-block" id="synthesisBlock">
+      <div class="synthesis-label">Síntesis del Oráculo</div>
+      <div class="synthesis-text" id="synthesisText"></div>
+    </div>
+
+    <div class="rune-border">ᚠ ᚢ ᚦ ᚨ ᚱ ᚲ ᚷ ᚹ ᚺ ᚾ ᛁ ᛃ ᛇ ᛈ ᛉ ᛊ ᛏ ᛒ ᛖ ᛗ ᛚ ᛜ ᛞ ᛟ</div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="history-section" id="historySection" style="display:none;">
+    <div class="history-label">⊕ Registro de Consultas Anteriores ⊕</div>
+    <div class="history-grid" id="historyGrid"></div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="oracle-footer">
+    <span class="footer-symbol">☽ ✦ ☾</span>
+    <div class="footer-text">Kairós · El Tiempo Sagrado · El Momento Justo · La Hora Oportuna</div>
+  </div>
+
+</div>
+
+<script>
+// ============================================================
+// STARFIELD CANVAS
+// ============================================================
+(function() {
+  const canvas = document.getElementById('starfield');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+
+  function init() {
+    resize();
+    stars = [];
+    for (let i = 0; i < 200; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.5 + 0.2,
+        a: Math.random(),
+        da: (Math.random() - 0.5) * 0.005,
+        color: Math.random() < 0.1 ? '#c9a84c' : Math.random() < 0.15 ? '#4dd9f5' : '#ffffff'
+      });
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    // Deep space gradient
+    const grad = ctx.createRadialGradient(canvas.width/2, canvas.height/2, 0, canvas.width/2, canvas.height/2, canvas.width*0.7);
+    grad.addColorStop(0, '#111535');
+    grad.addColorStop(1, '#06091a');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    stars.forEach(s => {
+      s.a += s.da;
+      if (s.a > 1 || s.a < 0) s.da *= -1;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+      ctx.fillStyle = s.color;
+      ctx.globalAlpha = s.a * 0.8;
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', init);
+  init();
+  draw();
+})();
+
+// ============================================================
+// ORACLE DATA
+// ============================================================
+const NUMEROLOGIA = {
+  0: { name: "El Todo en Potencia", essence: "No es la nada, sino el Todo en potencia. Es el aliento antes de la palabra, el silencio absoluto donde duermen todas las estrellas antes de nacer." },
+  1: { name: "El Inicio", essence: "Liderazgo, la voluntad, independencia, el inicio, la energía del ego." },
+  2: { name: "La Dualidad", essence: "Dualidad, cooperación, sensibilidad, la energía de la diplomacia." },
+  3: { name: "La Expresión", essence: "Expresión, creatividad, comunicación, optimismo." },
+  4: { name: "La Estructura", essence: "Estructura, trabajo duro, orden, límites materiales." },
+  5: { name: "La Libertad", essence: "Libertad, cambio, aventura, el placer de los cinco sentidos." },
+  6: { name: "La Armonía", essence: "Responsabilidad, amor familiar, servicio, armonía." },
+  7: { name: "La Sabiduría", essence: "Espiritualidad, análisis, introspección, sabiduría." },
+  8: { name: "El Poder Material", essence: "Poder material, éxito financiero, justicia, equilibrio de fuerzas." },
+  9: { name: "El Amor Universal", essence: "Fraternidad, cierre de ciclos, amor universal. Es el viejo sabio que mira hacia atrás con compasión." },
+  11: { name: "El Iluminado", essence: "Intuición aguda, canalización y visión. Es el puente entre lo terrenal y lo divino." },
+  13: { name: "La Muerte Mística", essence: "La muerte mística y el renacimiento. Representa el cambio radical y la liberación de las viejas túnicas del alma." },
+  14: { name: "El Descontrol", essence: "Trabajo sobre el descontrol y el mal uso de la libertad." },
+  15: { name: "El Secreto de la Atracción", essence: "El secreto de la atracción y los lazos terrenales. El reto de encontrar la luz divina en las profundidades de la materia." },
+  16: { name: "El Colapso del Ego", essence: "El colapso del ego para reconstruir sobre bases espirituales." },
+  17: { name: "La Intuición Pura", essence: "Representa la intuición pura, la fe que no necesita pruebas y la conexión directa con el manantial cósmico. Es el bálsamo de los poetas." },
+  18: { name: "Los Sueños", essence: "Rige los sueños, las ilusiones y las verdades que solo se ven en la penumbra." },
+  19: { name: "El Sol Interior", essence: "El éxito, la claridad y el poder de brillar con luz propia sin eclipsar a los demás. Es la recompensa del cielo por las batallas ganadas en silencio." },
+  20: { name: "El Despertar", essence: "El despertar de la conciencia, el momento en que el espíritu comprende su propósito eterno." },
+  21: { name: "El Éxito Total", essence: "Representa el éxito total, el viaje que llega a su puerto y la armonía con el universo." },
+  22: { name: "El Maestro Constructor", essence: "La capacidad de convertir sueños elevados en realidades materiales a gran escala." },
+  23: { name: "León Coronado", essence: "Éxito bendecido y protección de los planos superiores. Una frecuencia de comunicación fluida y gracia social." },
+  24: { name: "El Amor y el Deber", essence: "Atrae la protección de los grandes guías. Es el éxito que se cosecha por la nobleza del alma." },
+  26: { name: "El Poder Mundano", essence: "El poder en el mundo de los hombres. Una advertencia y una promesa: puedes poseer la tierra, pero no dejes que te posea." },
+  30: { name: "La Plenitud de la Expresión", essence: "Representa la plenitud de la autoexpresión. El número del artista que ha encontrado su voz." },
+  32: { name: "El Don de la Palabra", essence: "El don de la palabra que encanta y convence. La comunicación magnética y el trabajo con grupos." },
+  33: { name: "El Guía", essence: "El amor incondicional y el sacrificio por la humanidad. Es la vibración de la protección y la misericordia." },
+  40: { name: "La Preparación", essence: "El ciclo de la preparación y la prueba. Como los cuarenta días en el desierto, representa la paciencia que precede a la revelación." },
+  42: { name: "El Equilibrio Cósmico", essence: "El equilibrio entre el orden cósmico y la vida cotidiana. El puente que une la ciencia del hombre con la mística de las esferas." },
+  44: { name: "El Arquitecto del Orden", essence: "Constructor con Propósito Divino. La fuerza que convierte la utopía en arquitectura tangible." },
+  50: { name: "El Júbilo de la Libertad", essence: "El perdón de las deudas, la liberación de los esclavos y el retorno al estado de gracia." },
+  52: { name: "El Ritmo de la Tierra", essence: "El número de la conclusión cíclica. Nos recuerda que todo tiene su tiempo bajo el sol." }
+};
+
+const NUMERO_KEYS = Object.keys(NUMEROLOGIA).map(Number);
+
+const TAROT = [
+  { n: 0, name: "El Loco", essence: "Un paso al abismo donde el vacío no es caída, sino el inicio de un vuelo eterno." },
+  { n: 1, name: "El Mago", essence: "La voluntad que hila los cuatro elementos sobre el tapiz del universo infinito." },
+  { n: 2, name: "La Sacerdotisa", essence: "Guardiana del velo que custodia el silencio donde la verdad aguarda dormida." },
+  { n: 3, name: "La Emperatriz", essence: "Vientre de la tierra donde cada latido se convierte en trigo, miel y rosa." },
+  { n: 4, name: "El Emperador", essence: "La montaña que decide ser trono para ordenar el caos con pulso de piedra." },
+  { n: 5, name: "El Hierofante", essence: "Puente de incienso que une el susurro del cielo con el oído cansado del hombre." },
+  { n: 6, name: "Los Enamorados", essence: "Dos senderos que se funden en el espejo del deseo y la libertad de elegir." },
+  { n: 7, name: "El Carro", essence: "El triunfo del espíritu que doma las sombras y las luces hacia un solo destino." },
+  { n: 8, name: "La Fuerza", essence: "La caricia que apacigua a la bestia sin necesidad de romperle el orgullo." },
+  { n: 9, name: "El Ermitaño", essence: "Lámpara solitaria que busca en el polvo del camino el oro de la propia esencia." },
+  { n: 10, name: "La Rueda de la Fortuna", essence: "Danza de radios donde lo que hoy es cumbre, mañana será raíz y suelo." },
+  { n: 11, name: "La Justicia", essence: "Balanza sin temblor que pesa el alma con el rigor exacto de un relámpago." },
+  { n: 12, name: "El Colgado", essence: "Ver el mundo al revés para encontrar el centro donde la quietud es la mayor victoria." },
+  { n: 13, name: "La Muerte", essence: "Guadaña que no hiere, sino que siega el tiempo para que el alma vuelva a respirar." },
+  { n: 14, name: "La Templanza", essence: "Alquimia del ángel que mezcla fuego y agua en la copa eterna de la armonía." },
+  { n: 15, name: "El Diablo", essence: "Cadenas de seda tejidas por el miedo que solo se rompen mirando de frente a la sombra." },
+  { n: 16, name: "La Torre", essence: "El rayo que incendia la cárcel de orgullo para que el cielo vuelva a ser visible." },
+  { n: 17, name: "La Estrella", essence: "Sed calmada en el desierto por la luz desnuda que promete un nuevo amanecer." },
+  { n: 18, name: "La Luna", essence: "Espejismo de plata donde los sueños y los miedos aúllan bajo la marea nocturna." },
+  { n: 19, name: "El Sol", essence: "Claridad absoluta que bendice al niño y hace que la sombra se rinda al mediodía." },
+  { n: 20, name: "El Juicio", essence: "Clarín de fuego que despierta la carne para que el espíritu regrese por fin a casa." },
+  { n: 21, name: "El Mundo", essence: "El círculo que se cierra en danza, donde el final no es más que la plenitud del todo." }
+];
+
+const ICHING = [
+  { n: 1, name: "Ch'ien — Lo Creativo", essence: "El dragón vuela en el cielo; pura fuerza que engendra la existencia desde el vacío." },
+  { n: 2, name: "K'un — Lo Receptivo", essence: "Tierra que acuna la semilla; la gloria de entregarse con la docilidad de la yegua." },
+  { n: 3, name: "Chun — La Dificultad Inicial", essence: "Hierba que rompe la nieve; el esfuerzo sagrado de todo lo que nace al mundo." },
+  { n: 4, name: "Meng — La Necedad Juvenil", essence: "El manantial busca su cauce bajo el monte; la enseñanza es el arte de esperar la sed." },
+  { n: 5, name: "Hsü — La Espera", essence: "Beber ante el abismo mientras las nubes maduran la lluvia necesaria del destino." },
+  { n: 6, name: "Sung — El Conflicto", essence: "El cielo y el agua se separan; detenerse a mitad del río es la única victoria real." },
+  { n: 7, name: "Shih — El Ejército", essence: "La disciplina del agua subterránea que fluye invisible bajo el mando del deber." },
+  { n: 8, name: "Pi — La Solidaridad", essence: "Las aguas se encuentran en la llanura; la unión es el imán que atrae la fortuna." },
+  { n: 9, name: "Hsiao Ch'u — La Fuerza Pequeña", essence: "Nubes que no llueven todavía; cultivar el jardín interior mientras el viento calla." },
+  { n: 10, name: "Lü — El Porte", essence: "Caminar sobre la cola del tigre con la elegancia de quien respeta cada sombra del sendero." },
+  { n: 11, name: "T'ai — La Paz", essence: "El cielo besa la tierra en un abrazo donde todo florece sin el menor esfuerzo." },
+  { n: 12, name: "P'i — El Estancamiento", essence: "El cielo se aleja y la tierra enmudece; el sabio se retira a su propio centro sagrado." },
+  { n: 13, name: "T'ung Jen — Comunidad", essence: "El fuego arde bajo el cielo para que todos los seres se reconozcan en la misma luz." },
+  { n: 14, name: "Ta Yu — Gran Posesión", essence: "El sol en el cenit ilumina el oro del alma que posee todo porque no retiene nada." },
+  { n: 15, name: "Ch'ien — La Modestia", essence: "La montaña se oculta bajo la tierra para ser, en su humildad, el cimiento del mundo." },
+  { n: 16, name: "Yü — El Entusiasmo", essence: "El trueno despierta a la tierra y el corazón danza al ritmo de la música invisible." },
+  { n: 17, name: "Sui — El Seguimiento", essence: "El trueno descansa en el lago; saber seguir es el primer paso para ser guía." },
+  { n: 18, name: "Ku — La Corrupción", essence: "Limpiar el vaso de los antepasados para que el agua del futuro vuelva a ser cristalina." },
+  { n: 19, name: "Lin — El Acercamiento", essence: "La primavera se asoma al borde del lago; la luz crece antes de que llegue el calor." },
+  { n: 20, name: "Kuan — La Contemplación", essence: "Como el viento sobre la tierra, observar el mundo es mirarse en un espejo sin mácula." },
+  { n: 21, name: "Shih Ho — La Mordedura Tajante", essence: "El rayo entre los dientes que rompe el obstáculo para que la justicia vuelva a brillar." },
+  { n: 22, name: "Pi — La Gracia", essence: "El fuego ilumina la montaña; la belleza es el adorno, pero la verdad es el cuerpo." },
+  { n: 23, name: "Po — La Desintegración", essence: "La montaña se desgasta ante el cielo; soltar lo viejo es la única forma de no caer." },
+  { n: 24, name: "Fu — El Retorno", essence: "En la noche más larga, un solo rayo de luz anuncia que el ciclo de la vida vuelve a empezar." },
+  { n: 25, name: "Wu Wang — La Inocencia", essence: "Actuar sin plan ni sombra, como la flor que se abre simplemente porque es su día." },
+  { n: 26, name: "Ta Ch'u — La Gran Fuerza", essence: "El cielo guardado en la montaña; acumular tesoros internos antes de dar el paso." },
+  { n: 27, name: "I — La Nutrición", essence: "Observar lo que alimentas y lo que dejas entrar al templo de tu propio cuerpo." },
+  { n: 28, name: "Ta Kuo — El Exceso", essence: "La viga se dobla bajo el peso del mundo; el sabio cruza el río a solas y en silencio." },
+  { n: 29, name: "K'an — Lo Abismal", essence: "El agua fluye por el peligro sin perder su esencia; el corazón se forja en el riesgo." },
+  { n: 30, name: "Li — Lo Adherente", essence: "El fuego necesita su leño; la claridad depende siempre de aquello en lo que te apoyas." },
+  { n: 31, name: "Hsien — La Influencia", essence: "El lago en la cima del monte; el silencio que atrae el susurro del otro hacia sí." },
+  { n: 32, name: "Heng — La Duración", essence: "El trueno y el viento se abrazan; ser constante es renovarse en cada latido del tiempo." },
+  { n: 33, name: "Tun — La Retirada", essence: "Retirarse no es huir, es elegir la distancia que preserva la integridad del espíritu." },
+  { n: 34, name: "Ta Chuang — El Poder", essence: "La fuerza del trueno en el cielo; el verdadero poder se mide por la capacidad de frenar." },
+  { n: 35, name: "Chin — El Progreso", essence: "El sol sale sobre la tierra; la virtud brilla más cuanto más asciende el día." },
+  { n: 36, name: "Ming I — La Luz Herida", essence: "Esconder el brillo bajo la tierra para que la herida sane en la penumbra del silencio." },
+  { n: 37, name: "Chia Jen — La Familia", essence: "El fuego nace del viento; el orden del universo comienza en el calor del hogar." },
+  { n: 38, name: "K'uei — La Oposición", essence: "El fuego y el lago se miran; en la diferencia se halla siempre la chispa de la creación." },
+  { n: 39, name: "Chien — El Impedimento", essence: "El agua ante la montaña pide detenerse para buscar el consejo de los más sabios." },
+  { n: 40, name: "Chieh — La Liberación", essence: "El trueno trae la lluvia que disuelve la tensión; el perdón es el fin del invierno." },
+  { n: 41, name: "Sun — La Disminución", essence: "Vaciar la copa para que el espíritu se llene; lo poco es mucho si es entregado con fe." },
+  { n: 42, name: "I — El Aumento", essence: "El viento y el trueno se impulsan; dar de lo propio es el único secreto de la abundancia." },
+  { n: 43, name: "Kuai — La Resolución", essence: "El río desborda el dique; la verdad debe decirse con la firmeza de la piedra blanca." },
+  { n: 44, name: "Kou — El Encuentro", essence: "El viento bajo el cielo; cuidado con aquello que se une a ti sin haber sido invitado." },
+  { n: 45, name: "Ts'ui — La Reunión", essence: "El lago sobre la tierra; donde los seres se juntan, el sacrificio se vuelve sagrado." },
+  { n: 46, name: "Sheng — La Ascensión", essence: "La semilla crece bajo la tierra hacia la luz, con la paciencia infinita de lo invisible." },
+  { n: 47, name: "K'un — La Opresión", essence: "El lago sin agua; en la sequía absoluta, solo el hombre superior mantiene su palabra." },
+  { n: 48, name: "Ching — El Pozo", essence: "El agua que no cambia, aunque la ciudad se mueva; la fuente inagotable de toda vida." },
+  { n: 49, name: "Ko — La Revolución", essence: "El fuego en el lago transmuta la materia; el cambio es la piel que la serpiente deja atrás." },
+  { n: 50, name: "Ting — El Caldero", essence: "El fuego bajo la madera cocina el destino; el sabio ofrece su obra al juicio del cielo." },
+  { n: 51, name: "Chen — Lo Siniestro", essence: "El trueno aterra a los hombres, pero el sabio no suelta la copa de la vida." },
+  { n: 52, name: "Ken — La Quietud", essence: "Detenerse como la montaña, habitando el silencio donde el ego finalmente calla." },
+  { n: 53, name: "Chien — La Evolución", essence: "El árbol en la montaña crece lento; el avance firme no conoce la prisa." },
+  { n: 54, name: "Kuei Mei — La Doncella", essence: "Entrar en un orden ajeno requiere la prudencia de quien camina sobre hielo fino." },
+  { n: 55, name: "Feng — La Plenitud", essence: "El sol en el cenit bajo el trueno; disfruta la luz sabiendo que la sombra aguarda." },
+  { n: 56, name: "Lü — El Andariego", essence: "Fuego sobre la montaña; el viajero no echa raíces donde el sol solo está de paso." },
+  { n: 57, name: "Sun — Lo Suave", essence: "El viento que penetra el roble; la persistencia sutil vence lo que la fuerza bruta no puede." },
+  { n: 58, name: "Tui — Lo Sereno", essence: "Lagos que se comunican; la alegría compartida es el espejo donde el alma descansa." },
+  { n: 59, name: "Huan — La Disolución", essence: "El viento sobre el agua dispersa el hielo; el ego se funde en la corriente del todo." },
+  { n: 60, name: "Chieh — La Restricción", essence: "El agua limitada por el lago; sin orillas, el río no es más que una inundación." },
+  { n: 61, name: "Chung Fu — La Verdad", essence: "El viento sobre el lago; cuando el corazón es transparente, hasta los peces confían." },
+  { n: 62, name: "Hsiao Kuo — Lo Pequeño", essence: "El pájaro vuela bajo para no perderse; en lo humilde reside la única seguridad." },
+  { n: 63, name: "Chi Chi — Consumación", essence: "El orden perfecto ha llegado, pero la barca debe cuidarse antes de que se hunda." },
+  { n: 64, name: "Wei Chi — Antes del Fin", essence: "El joven zorro moja su cola al cruzar; todo final es solo el umbral de un nuevo inicio." }
+];
+
+const PROVERBIOS = [
+  { n: 1, name: "La Llamada de la Verdad", essence: "La sabiduría no es un susurro oculto, sino un grito en las plazas. Quien abraza la necedad construye su propio naufragio, pero quien escucha, habita en la paz de un cielo sin tormentas." },
+  { n: 2, name: "El Tesoro Enterrado", essence: "Busca la inteligencia como quien excava en busca de oro ciego; ella será el escudo que te libre de los senderos oscuros y de las palabras que son trampas de seda." },
+  { n: 3, name: "El Hilo de Oro de la Confianza", essence: "No te apoyes en el bastón de tu propio juicio. Fíate del Eterno con el corazón entero y verás cómo los desiertos se vuelven caminos rectos bajo tus pies." },
+  { n: 4, name: "La Herencia de la Luz", essence: "La sabiduría es la joya de la familia. Tu camino será como la luz de la aurora, que crece y crece hasta que el día es pleno." },
+  { n: 5, name: "El Laberinto de los Sentidos", essence: "El placer ajeno es un panal que gotea veneno. Bebe el agua de tu propia cisterna y no permitas que tu manantial se disperse en calles extrañas." },
+  { n: 6, name: "Las Siete Sombras", essence: "Huye de la pereza que teje redes de pobreza. Hay seis cosas que el Infinito aborrece, y la séptima es el alma que siembra la discordia entre hermanos." },
+  { n: 7, name: "La Trampa del Ocaso", essence: "No dejes que tu corazón se desvíe hacia la alcoba de lo efímero, pues allí el precio es la vida misma." },
+  { n: 8, name: "La Arquitectura del Cosmos", essence: "Yo, la Sabiduría, estaba allí antes de que el mundo fuera sueño. Soy el juego del Creador, el cimiento de los reyes y el deleite de los hijos de los hombres." },
+  { n: 9, name: "El Banquete de las Dos Damas", essence: "Dos casas te invitan: la Sabiduría con su vino puro y la Necedad con sus aguas robadas. Elige bien tu mesa, pues en una se cena vida y en la otra, sombras." },
+  { n: 10, name: "La Balanza del Labio", essence: "En el mucho hablar no falta el error, pero el labio del justo es plata escogida. La bendición de lo Alto es la que enriquece sin añadir tristeza." },
+  { n: 11, name: "El Reflejo de la Humildad", essence: "Donde hay soberbia, allí llega la deshonra; pero con los humildes habita la luz. El que esparce con generosidad, termina por recoger océanos." },
+  { n: 12, name: "La Raíz de la Virtud", essence: "El hombre bueno es raíz que no se mueve, mientras que el malvado es paja que el viento humilla. La palabra de aliento es medicina para el corazón que gime." },
+  { n: 13, name: "El Compañerismo del Sabio", essence: "El que camina con sabios, sabio será. La esperanza que se demora enferma el alma, pero el deseo cumplido es árbol de vida." },
+  { n: 14, name: "La Casa de la Prudencia", essence: "La mujer sabia edifica su hogar con manos de paz. Hay caminos que parecen rectos, pero su final es el abismo." },
+  { n: 15, name: "La Respuesta Suave", essence: "Una palabra blanda aplaca la ira, pero la lengua áspera enciende el incendio. El corazón alegre es un banquete continuo, incluso en la mesa más humilde." },
+  { n: 16, name: "El Soberano del Espíritu", essence: "Del hombre son las disposiciones del corazón, pero del Eterno es la última palabra. Mejor es gobernar el propio espíritu que conquistar una ciudad amurallada." },
+  { n: 17, name: "El Crisol de la Amistad", essence: "En todo tiempo ama el amigo, y el hermano nace para el tiempo de la angustia. El que cubre la falta busca amor; el que la divulga, aparta al compañero." },
+  { n: 18, name: "La Torre Fuerte", essence: "El nombre de la Verdad es una torre inexpugnable. Ten cuidado con tu lengua, pues en ella reside el poder de la vida y el poder de la muerte." },
+  { n: 19, name: "La Prudencia en la Acción", essence: "El que se apresura con los pies, tropieza. La inteligencia hace al hombre lento para la ira, y su gloria es pasar por alto la ofensa." },
+  { n: 20, name: "El Vino del Engaño", essence: "La lámpara del Eterno es el espíritu del hombre, que escudriña hasta lo más profundo de su ser." },
+  { n: 21, name: "El Canal del Rey", essence: "Como corrientes de agua es el corazón del hombre en manos de la Providencia. Hacer justicia y juicio es más grato al Cielo que el humo de mil sacrificios." },
+  { n: 22, name: "El Buen Nombre", essence: "Vale más el buen nombre que las muchas riquezas. Enseña al niño su camino de luz, y cuando sea anciano, sus pies no sabrán cómo perderse." },
+  { n: 23, name: "El Límite del Deseo", essence: "No te afanes por ser rico, pues las riquezas tienen alas de águila y vuelan al cielo. Pon tu corazón en la enseñanza y tus oídos en la verdad." },
+  { n: 24, name: "La Fuerza del Conocimiento", essence: "Con sabiduría se edifica la casa y con prudencia se llenan sus cámaras de tesoros preciosos." },
+  { n: 25, name: "La Manzana de Oro", essence: "Palabra dicha a tiempo es como manzana de oro en marco de plata. No te alabes a ti mismo; deja que sea el labio del extraño quien cante tus virtudes." },
+  { n: 26, name: "El Espejo del Necio", essence: "Como el perro vuelve a su vómito, el necio vuelve a su insensatez. No respondas al necio según su propia locura, para que no te vuelvas como él." },
+  { n: 27, name: "El Hierro con Hierro", essence: "Así como el hierro se afila con el hierro, el hombre se pule en el rostro de su amigo. No te jactes del mañana, pues no sabes qué parirá el día." },
+  { n: 28, name: "La Huida del Culpable", essence: "El malvado huye sin que nadie lo persiga, pero el justo está confiado como un león. El que encubre sus pecados no prosperará, mas el que los confiesa hallará misericordia." },
+  { n: 29, name: "La Visión del Pueblo", essence: "Donde no hay visión profética, el pueblo se desenfrena. El hombre que reprende con amor es, al final, más estimado que aquel que lisonjea con la lengua." },
+  { n: 30, name: "El Misterio de Agur", essence: "Hay cuatro cosas que no comprendo: el rastro del águila en el aire, de la serpiente en la roca, del barco en el mar y del hombre en la doncella. No me des pobreza ni riqueza, solo el pan necesario." },
+  { n: 31, name: "El Cantar de la Mujer Virtuosa", essence: "¿Quién hallará una mujer de valor? Su estima sobrepasa a las piedras preciosas. La belleza es vana y la gracia es engaño, pero la mujer que reverencia la Vida, esa será alabada." }
+];
+
+// ============================================================
+// ENTROPY ENGINE — Método de Varillas de Milenrama (Bernoulli)
+// ============================================================
+function generateEntropySeed() {
+  const t = performance.now();
+  const r = Math.random();
+  // Mezcla de entropia: timestamp fraccionario + Math.random con alta precision
+  const raw = (t * 0.000001 + r) % 1;
+  return parseFloat(raw.toFixed(12));
+}
+
+function milfoilHexagram(s) {
+  // Simula el proceso de varillas en 6 etapas de Bernoulli
+  // Cada línea: combinación de s con índice de la etapa
+  let lines = [];
+  let derived = s;
+  for (let i = 0; i < 6; i++) {
+    // LCG-like mapping condicionado por s
+    derived = (derived * 6.18033988749 + (i + 1) * 0.1618033988) % 1;
+    lines.push(derived > 0.5 ? 1 : 0); // Yang o Yin
+  }
+  // Mapeo a hexagrama 1-64 via suma ponderada
+  const val = lines.reduce((acc, bit, idx) => acc + bit * Math.pow(2, idx), 0);
+  return (Math.floor(val * 64 / 63) % 64) + 1;
+}
+
+// Función de Proximidad Semántica: mapea hexagrama -> tarot, numero, proverbio
+function semanticMapping(hexN, s) {
+  // El hexagrama es el Atractor Principal
+  // Derivamos los armónicos usando transformaciones matemáticas de s y hexN
+
+  // TAROT: congruencia por reducción digital del hexagrama + resonancia de s
+  const tarotBase = ((hexN - 1) * 0.328125 + s * 7) % 22; // 0.328125 = 21/64
+  const tarotIdx = Math.round(tarotBase) % 22;
+
+  // NUMEROLOGÍA: raíz teosófica del conjunto
+  const numKeyIdx = Math.floor((hexN / 64 * 0.7 + s * 0.3) * NUMERO_KEYS.length) % NUMERO_KEYS.length;
+  const numKey = NUMERO_KEYS[numKeyIdx];
+
+  // PROVERBIOS: ancla práctica ética - mod complementario
+  const provBase = ((hexN * 31 / 64 + s * 13) % 31);
+  const provIdx = Math.floor(provBase);
+
+  return {
+    tarot: TAROT[tarotIdx],
+    numero: { n: numKey, ...NUMEROLOGIA[numKey] },
+    proverbio: PROVERBIOS[provIdx]
+  };
+}
+
+// Genera síntesis narrativa local (sin API)
+function generateSynthesis(iching, tarot, numero, proverbio) {
+  const templates = [
+    `Cuando ${iching.name.split('—')[0].trim()} abre el camino, el alma está llamada a caminar bajo la luz de ${tarot.name}. El número ${numero.n} señala que ${numero.essence.split('.')[0].toLowerCase()}, y los Proverbios susurran desde el capítulo ${proverbio.n}: toda sabiduría comienza donde el ego termina.`,
+    `El ${iching.name} es el espejo que refleja la esencia del momento: ${tarot.name} ilumina el arquetipo que gobierna esta encrucijada. La vibración del ${numero.n} ancla la energía en lo concreto, mientras que ${proverbio.name} actúa como el sello ético que cierra la tétrada en perfecta armonía.`,
+    `En la confluencia de ${iching.name.split('—')[1] ? iching.name.split('—')[1].trim() : iching.name} y ${tarot.name}, el número ${numero.n} emerge como la reducción teosófica de toda la energía del conjunto. El capítulo ${proverbio.n} de Proverbios ofrece el ancla: no hay movimiento sabio sin rectitud como fundamento.`,
+    `La Tetraktys revela: ${iching.name} es el pulso, ${tarot.name} es la visión, el ${numero.n} es la estructura matemática del alma, y ${proverbio.name} es la brújula moral. Cuatro corrientes. Una sola dirección: hacia la plenitud del ser.`,
+    `Como una ecuación de Maxwell que une campos invisibles, esta tétrada entrelaza ${iching.name} con la energía de ${tarot.name}. El ${numero.n} es la constante cósmica que los une, y Proverbios ${proverbio.n} es el koan que los trasciende: el sabio actúa sin actuar, y la verdad se revela sola.`
+  ];
+  const idx = Math.floor(Math.random() * templates.length);
+  return templates[idx];
+}
+
+// ============================================================
+// ICONS per card type
+// ============================================================
+const CARD_ICONS = {
+  iching: ['☯', '☳', '☷', '☰', '☵', '☴', '☲', '☶'],
+  tarot: ['🌟', '⚡', '🌙', '☀️', '⚖️', '🔮', '🌹', '✨'],
+  numero: ['◈', '◉', '⊛', '✦', '⊕', '⊗', '◎', '⊙'],
+  proverbio: ['📜', '🕊️', '🌿', '🔑', '💎', '🌾', '⚖️', '🏛️']
+};
+
+function getIcon(type, n) {
+  const arr = CARD_ICONS[type];
+  return arr[n % arr.length];
+}
+
+// ============================================================
+// HISTORY
+// ============================================================
+let consultHistory = [];
+let consultCount = 0;
+
+// ============================================================
+// MAIN ORACLE FUNCTION
+// ============================================================
+async function consultOracle() {
+  const btn = document.getElementById('oracleBtn');
+  const loading = document.getElementById('loadingOverlay');
+  const tetraktys = document.getElementById('tetraktys');
+
+  btn.style.pointerEvents = 'none';
+  btn.style.opacity = '0.5';
+  tetraktys.classList.remove('visible');
+  tetraktys.style.display = 'none';
+  loading.classList.add('active');
+
+  // Update loading messages progressively
+  const messages = [
+    'Generando la Semilla de Entropía...',
+    'Simulando el método de las varillas de milenrama...',
+    'Aplicando la Función de Proximidad Semántica...',
+    'Tejiendo la Tetraktys de Sabiduría...'
+  ];
+  let msgIdx = 0;
+  const msgEl = loading.querySelector('.loading-text');
+  const msgInterval = setInterval(() => {
+    msgIdx = (msgIdx + 1) % messages.length;
+    msgEl.textContent = messages[msgIdx];
+  }, 600);
+
+  await new Promise(r => setTimeout(r, 2000));
+  clearInterval(msgInterval);
+
+  // === FASE DE ENTROPÍA ===
+  const seed = generateEntropySeed();
+
+  // === GENERACIÓN DEL NÚCLEO (I CHING) ===
+  const hexN = milfoilHexagram(seed);
+  const iching = ICHING[hexN - 1];
+
+  // === MAPEO DE ARMÓNICOS ===
+  const { tarot, numero, proverbio } = semanticMapping(hexN, seed);
+
+  // === SÍNTESIS ===
+  const synthesis = generateSynthesis(iching, tarot, numero, proverbio);
+
+  // UPDATE SEED DISPLAY
+  document.getElementById('seedDisplay').textContent = `s = ${seed.toFixed(12)}`;
+
+  loading.classList.remove('active');
+  btn.style.pointerEvents = 'auto';
+  btn.style.opacity = '1';
+
+  // COUNTER
+  consultCount++;
+  const ordinals = ['Primera', 'Segunda', 'Tercera', 'Cuarta', 'Quinta', 'Sexta', 'Séptima', 'Octava', 'Novena', 'Décima'];
+  const ordinal = consultCount <= 10 ? ordinals[consultCount - 1] : `#${consultCount}`;
+  document.getElementById('consultCount').textContent = `${ordinal} Consulta · Semilla: ${seed.toFixed(8)}`;
+
+  // SEED INFO
+  document.getElementById('seedInfoBlock').innerHTML = `
+    <div class="seed-info-item"><span class="seed-info-label">Semilla</span><span class="seed-info-val">${seed.toFixed(8)}</span></div>
+    <div class="seed-info-item"><span class="seed-info-label">Hexagrama</span><span class="seed-info-val">${hexN} / 64</span></div>
+    <div class="seed-info-item"><span class="seed-info-label">Arcano</span><span class="seed-info-val">${tarot.n} / 21</span></div>
+    <div class="seed-info-item"><span class="seed-info-label">Número</span><span class="seed-info-val">${numero.n}</span></div>
+  `;
+
+  // RENDER CARDS
+  document.getElementById('cardsGrid').innerHTML = `
+    ${renderCard('card-iching', 'Camino III · I Ching', getIcon('iching', hexN), hexN, iching.name, iching.essence, 'El Atractor Principal')}
+    ${renderCard('card-tarot', 'Camino II · Tarot', getIcon('tarot', tarot.n), tarot.n, tarot.name, tarot.essence, 'El Arquetipo Resonante')}
+    ${renderCard('card-numero', 'Camino I · Numerología', getIcon('numero', numero.n), numero.n, numero.name, numero.essence, 'La Raíz Teosófica')}
+    ${renderCard('card-proverbios', 'Camino IV · Proverbios', getIcon('proverbio', proverbio.n), proverbio.n, proverbio.name, proverbio.essence, 'El Ancla Práctica')}
+  `;
+
+  // SYNTHESIS
+  document.getElementById('synthesisText').textContent = synthesis;
+
+  // SHOW
+  tetraktys.style.display = 'block';
+  setTimeout(() => tetraktys.classList.add('visible'), 10);
+
+  // ADD TO HISTORY
+  consultHistory.unshift({ seed, hexN, iching, tarot, numero, proverbio, count: consultCount });
+  renderHistory();
+}
+
+function renderCard(cssClass, pathLabel, icon, number, name, essence, roleLabel) {
+  return `
+    <div class="oracle-card ${cssClass} card-animate">
+      <div class="card-corner-deco tl"></div>
+      <div class="card-corner-deco br"></div>
+      <div class="card-path-label">${pathLabel}</div>
+      <span class="card-icon">${icon}</span>
+      <div class="card-number">${number}</div>
+      <div class="card-name">${name}</div>
+      <div style="font-family:'Cinzel',serif;font-size:8px;letter-spacing:4px;color:var(--card-glow);opacity:0.6;margin-bottom:8px;text-transform:uppercase;">${roleLabel}</div>
+      <div class="card-divider"></div>
+      <div class="card-essence">${essence}</div>
+    </div>
+  `;
+}
+
+function renderHistory() {
+  const section = document.getElementById('historySection');
+  const grid = document.getElementById('historyGrid');
+
+  if (consultHistory.length < 2) return;
+
+  section.style.display = 'block';
+
+  // Show last 5, skip first (current)
+  const toShow = consultHistory.slice(1, 6);
+  grid.innerHTML = toShow.map((h, i) => `
+    <div class="history-entry">
+      <div class="history-num">#${h.count}</div>
+      <div class="history-tag">
+        <span class="history-tag-label">I Ching</span>
+        <span class="history-tag-value">${h.hexN}. ${h.iching.name.split('—')[0].trim()}</span>
+      </div>
+      <div class="history-tag">
+        <span class="history-tag-label">Tarot</span>
+        <span class="history-tag-value">${h.tarot.n}. ${h.tarot.name}</span>
+      </div>
+      <div class="history-tag">
+        <span class="history-tag-label">Número</span>
+        <span class="history-tag-value">${h.numero.n} · ${h.numero.name}</span>
+      </div>
+      <div class="history-tag">
+        <span class="history-tag-label">Proverbios</span>
+        <span class="history-tag-value">Cap. ${h.proverbio.n}</span>
+      </div>
+    </div>
+  `).join('');
+}
+</script>
+</body>
+</html>
